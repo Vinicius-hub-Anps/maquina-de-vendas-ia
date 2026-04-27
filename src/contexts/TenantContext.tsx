@@ -40,6 +40,7 @@ const FEATURE_ALIASES: Record<string, string[]> = {
   ai_insights: ['ai_insights', 'insights_ia'],
   traffic_dashboard: ['traffic_dashboard', 'trafego', 'tráfego', 'traffic', 'meta_ads'],
   creatives_calendar: ['creatives_calendar', 'criativos', 'creative_calendar', 'content_calendar', 'conteudo', 'conteúdo'],
+  relatorios_inteligencia: ['relatorios_inteligencia', 'inteligencia_agente', 'reports_intelligence'],
 }
 
 const normalizeFeatureKey = (value: string) =>
@@ -96,6 +97,7 @@ export function TenantProvider({ children }: { children: ReactNode }) {
       { feature_key: 'ai_insights', feature_name: 'Insights da IA', category: 'ai', is_enabled: true },
       { feature_key: 'traffic_dashboard', feature_name: 'Dashboard de Tráfego', category: 'analytics', is_enabled: true },
       { feature_key: 'creatives_calendar', feature_name: 'Calendário de Criativos', category: 'content', is_enabled: true },
+      { feature_key: 'relatorios_inteligencia', feature_name: 'Inteligência do Agente (Relatórios)', category: 'analytics', is_enabled: true },
     ])
     setFunnelStages([
       { id: '1', client_id: 'demo', stage_name: 'Novo Lead', stage_order: 1, is_qualified: false, is_conversion: false, color: '#6366f1' },

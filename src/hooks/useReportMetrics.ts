@@ -11,6 +11,13 @@ export interface LostReasonChat {
   conversation_id: string | null
 }
 
+export interface SeriePoint {
+  date: string
+  atendimentos: number
+  resolvidos: number
+  transferidos: number
+}
+
 export interface ReportStats {
   period_days: number
   atendimentos: { total: number; whatsapp: number; instagram: number }
@@ -23,6 +30,14 @@ export interface ReportStats {
   nao_agendaram: { total: number; pct: number }
   top_lost_reasons: { category: LostReasonCategory; count: number; pct: number; chats: LostReasonChat[] }[]
   total_analisados: number
+  crescimento_pct?: number
+  atendimentos_anterior?: number
+  conversas_unicas?: number
+  canais_pct?: { whatsapp: number; instagram: number; web: number }
+  resolvidos_ia?: { count: number; pct: number }
+  transferidos_humano?: { count: number; pct: number }
+  transferencias_explicitas?: number
+  serie_diaria?: SeriePoint[]
 }
 
 export interface ReportResponse {
