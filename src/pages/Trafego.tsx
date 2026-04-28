@@ -297,6 +297,7 @@ export default function Trafego() {
       {activeTab === 'overview' && (
         <TrafficOverview
           campaigns={campaigns}
+          creatives={creatives}
           insights={insights}
           onTabChange={tab => setActiveTab(tab)}
           dashboardMetrics={isDemo ? mockDashboard : dashboardData.metrics}

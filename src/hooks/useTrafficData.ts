@@ -126,24 +126,73 @@ export const useTrafficData = (dateFrom?: string, dateTo?: string) => {
         }
       }).sort((a, b) => b.spend - a.spend)
 
-      const creatives: CreativePerformance[] = (crRows || []).map((r: any) => ({
-        id: r.id,
-        creativeId: r.creative_id,
-        creativeName: r.creative_name,
-        campaignId: r.campaign_id,
-        adSetName: r.ad_set_name,
-        spend: Number(r.spend) || 0,
-        revenue: Number(r.revenue) || 0,
-        purchases: r.purchases || 0,
-        impressions: Number(r.impressions) || 0,
-        clicks: Number(r.clicks) || 0,
-        roas: Number(r.roas) || 0,
-        ctr: Number(r.ctr) || 0,
-        cpc: Number(r.cpc) || 0,
-        classification: r.classification || 'neutral',
-        thumbnailUrl: r.thumbnail_url,
-        date: r.date,
-      }))
+      // Tabela `creatives_performance` tem granularidade diaria (uma linha por creative_id × date).
+      // Agregamos por creative_id pra que rankings e top performers reflitam o periodo todo.
+      type CrAgg = {
+        id: string; creativeId: string; creativeName: string; campaignId: string | null
+        adSetName: string | null; thumbnailUrl: string | null; classification: any
+        spend: number; revenue: number; purchases: number; impressions: number; clicks: number
+        leads: number; messagingReplies: number; linkClicks: number; videoViews: number; engagement: number
+        lastDate: string
+      }
+      const crAggMap = new Map<string, CrAgg>()
+      for (const r of (crRows || []) as any[]) {
+        const key = String(r.creative_id)
+        const prev = crAggMap.get(key)
+        if (!prev) {
+          crAggMap.set(key, {
+            id: r.id, creativeId: key, creativeName: r.creative_name,
+            campaignId: r.campaign_id, adSetName: r.ad_set_name,
+            thumbnailUrl: r.thumbnail_url, classification: r.classification || 'neutral',
+            spend: Number(r.spend) || 0, revenue: Number(r.revenue) || 0,
+            purchases: r.purchases || 0,
+            impressions: Number(r.impressions) || 0, clicks: Number(r.clicks) || 0,
+            leads: r.leads || 0, messagingReplies: r.messaging_replies || 0,
+            linkClicks: r.link_clicks || 0, videoViews: r.video_views || 0,
+            engagement: r.engagement || 0,
+            lastDate: String(r.date),
+          })
+        } else {
+          prev.spend += Number(r.spend) || 0
+          prev.revenue += Number(r.revenue) || 0
+          prev.purchases += r.purchases || 0
+          prev.impressions += Number(r.impressions) || 0
+          prev.clicks += Number(r.clicks) || 0
+          prev.leads += r.leads || 0
+          prev.messagingReplies += r.messaging_replies || 0
+          prev.linkClicks += r.link_clicks || 0
+          prev.videoViews += r.video_views || 0
+          prev.engagement += r.engagement || 0
+          if (!prev.thumbnailUrl && r.thumbnail_url) prev.thumbnailUrl = r.thumbnail_url
+          if (r.date > prev.lastDate) {
+            prev.lastDate = String(r.date)
+            if (r.classification) prev.classification = r.classification
+          }
+        }
+      }
+      const creatives: CreativePerformance[] = Array.from(crAggMap.values()).map(a => ({
+        id: a.id,
+        creativeId: a.creativeId,
+        creativeName: a.creativeName,
+        campaignId: a.campaignId,
+        adSetName: a.adSetName,
+        spend: a.spend,
+        revenue: a.revenue,
+        purchases: a.purchases,
+        impressions: a.impressions,
+        clicks: a.clicks,
+        roas: a.spend > 0 ? +(a.revenue / a.spend).toFixed(2) : 0,
+        ctr: a.impressions > 0 ? +((a.clicks / a.impressions) * 100).toFixed(2) : 0,
+        cpc: a.clicks > 0 ? +(a.spend / a.clicks).toFixed(2) : 0,
+        leads: a.leads,
+        messagingReplies: a.messagingReplies,
+        linkClicks: a.linkClicks,
+        videoViews: a.videoViews,
+        engagement: a.engagement,
+        classification: a.classification,
+        thumbnailUrl: a.thumbnailUrl,
+        date: a.lastDate,
+      })).sort((a, b) => b.spend - a.spend)
 
       // Compute summary
       const totalSpend = campaigns.reduce((s, c) => s + c.spend, 0)

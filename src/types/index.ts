@@ -159,6 +159,11 @@ export interface CreativePerformance {
   roas: number
   ctr: number
   cpc: number
+  leads: number
+  messagingReplies: number
+  linkClicks: number
+  videoViews: number
+  engagement: number
   classification: CreativeClassification
   thumbnailUrl: string | null
   date: string

@@ -67,78 +67,96 @@ export const mockCampaigns: Campaign[] = [
   },
 ]
 
+// Defaults novos campos (leads/messagingReplies/linkClicks/videoViews/engagement) ficam zerados
+// nos mocks; o objetivo do mock e visualizar layout, nao simular cada metrica.
+const mockCreativeDefaults = {
+  leads: 0, messagingReplies: 0, linkClicks: 0, videoViews: 0, engagement: 0,
+}
+
 export const mockCreatives: CreativePerformance[] = [
   {
     id: 'cr1', creativeId: 'ad_001', creativeName: 'Vídeo Depoimento - Cliente Satisfeito',
     campaignId: '120225201509700075', adSetName: 'Lookalike 1%',
     spend: 850, revenue: 4200, purchases: 6, impressions: 22000, clicks: 580,
     roas: 4.94, ctr: 2.64, cpc: 1.47, classification: 'winner', thumbnailUrl: null, date: '2026-04-12',
+    ...mockCreativeDefaults, messagingReplies: 78, linkClicks: 480,
   },
   {
     id: 'cr2', creativeId: 'ad_002', creativeName: 'Carrossel - Antes e Depois Escritório',
     campaignId: '120225201509700075', adSetName: 'Interesse Decoração',
     spend: 620, revenue: 2800, purchases: 4, impressions: 18000, clicks: 420,
     roas: 4.52, ctr: 2.33, cpc: 1.48, classification: 'winner', thumbnailUrl: null, date: '2026-04-12',
+    ...mockCreativeDefaults, messagingReplies: 54, linkClicks: 360,
   },
   {
     id: 'cr3', creativeId: 'ad_003', creativeName: 'Imagem Produto - Canvas Premium 90x60',
     campaignId: '120224183474710075', adSetName: 'Retargeting Visitantes',
     spend: 380, revenue: 1140, purchases: 2, impressions: 12000, clicks: 280,
     roas: 3.0, ctr: 2.33, cpc: 1.36, classification: 'positive', thumbnailUrl: null, date: '2026-04-12',
+    ...mockCreativeDefaults, messagingReplies: 28, linkClicks: 240,
   },
   {
     id: 'cr4', creativeId: 'ad_004', creativeName: 'Vídeo Tutorial - Como Pendurar Quadros',
     campaignId: '120241379359550075', adSetName: 'Público Frio - Interesse',
     spend: 290, revenue: 870, purchases: 1, impressions: 15000, clicks: 310,
     roas: 3.0, ctr: 2.07, cpc: 0.94, classification: 'positive', thumbnailUrl: null, date: '2026-04-12',
+    ...mockCreativeDefaults, messagingReplies: 22, linkClicks: 230, videoViews: 9200,
   },
   {
     id: 'cr5', creativeId: 'ad_005', creativeName: 'Story - Promoção Relâmpago 30% OFF',
     campaignId: '120224183474710075', adSetName: 'Base Clientes',
     spend: 210, revenue: 630, purchases: 1, impressions: 8000, clicks: 190,
     roas: 3.0, ctr: 2.38, cpc: 1.11, classification: 'positive', thumbnailUrl: null, date: '2026-04-12',
+    ...mockCreativeDefaults, messagingReplies: 18, linkClicks: 150,
   },
   {
     id: 'cr6', creativeId: 'ad_006', creativeName: 'Imagem Catálogo - Kit 3 Quadros',
     campaignId: '120241438742790075', adSetName: 'Lookalike 3%',
     spend: 420, revenue: 420, purchases: 1, impressions: 19000, clicks: 320,
     roas: 1.0, ctr: 1.68, cpc: 1.31, classification: 'neutral', thumbnailUrl: null, date: '2026-04-12',
+    ...mockCreativeDefaults, linkClicks: 280,
   },
   {
     id: 'cr7', creativeId: 'ad_007', creativeName: 'Vídeo Institucional - Arte Nossa',
     campaignId: '120223505137340075', adSetName: 'Descoberta Ampla',
     spend: 180, revenue: 0, purchases: 0, impressions: 32000, clicks: 340,
     roas: 0, ctr: 1.06, cpc: 0.53, classification: 'neutral', thumbnailUrl: null, date: '2026-04-12',
+    ...mockCreativeDefaults, videoViews: 24800, engagement: 3100,
   },
   {
     id: 'cr8', creativeId: 'ad_008', creativeName: 'Carrossel - Novidades Abril',
     campaignId: '120241438742790075', adSetName: 'Interesse Decoração',
     spend: 350, revenue: 350, purchases: 0, impressions: 14000, clicks: 230,
     roas: 1.0, ctr: 1.64, cpc: 1.52, classification: 'neutral', thumbnailUrl: null, date: '2026-04-12',
+    ...mockCreativeDefaults, linkClicks: 200,
   },
   {
     id: 'cr9', creativeId: 'ad_009', creativeName: 'Imagem Genérica - Estoque Variado',
     campaignId: '120218030398660075', adSetName: 'Público Aberto',
     spend: 260, revenue: 0, purchases: 0, impressions: 9000, clicks: 85,
     roas: 0, ctr: 0.94, cpc: 3.06, classification: 'negative', thumbnailUrl: null, date: '2026-04-12',
+    ...mockCreativeDefaults, linkClicks: 60,
   },
   {
     id: 'cr10', creativeId: 'ad_010', creativeName: 'Vídeo Longo - Processo de Fabricação',
     campaignId: 'boost_002', adSetName: 'Boost Orgânico',
     spend: 100, revenue: 0, purchases: 0, impressions: 4200, clicks: 28,
     roas: 0, ctr: 0.67, cpc: 3.57, classification: 'negative', thumbnailUrl: null, date: '2026-04-12',
+    ...mockCreativeDefaults, videoViews: 1800,
   },
   {
     id: 'cr11', creativeId: 'ad_011', creativeName: 'Imagem Black Friday - Quadros 50% OFF',
     campaignId: '120218030398660075', adSetName: 'Retargeting',
     spend: 190, revenue: 95, purchases: 0, impressions: 11000, clicks: 110,
     roas: 0.5, ctr: 1.0, cpc: 1.73, classification: 'fatigue', thumbnailUrl: null, date: '2026-04-12',
+    ...mockCreativeDefaults, linkClicks: 80,
   },
   {
     id: 'cr12', creativeId: 'ad_012', creativeName: 'Vídeo Natal 2025 - Presente Perfeito',
     campaignId: 'boost_001', adSetName: 'Base Clientes',
     spend: 150, revenue: 60, purchases: 0, impressions: 7500, clicks: 75,
     roas: 0.4, ctr: 1.0, cpc: 2.0, classification: 'fatigue', thumbnailUrl: null, date: '2026-04-12',
+    ...mockCreativeDefaults, videoViews: 3400,
   },
 ]
 

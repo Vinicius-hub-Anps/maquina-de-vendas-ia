@@ -1,8 +1,9 @@
-import { DollarSign, TrendingUp, Zap, BarChart3, Users, ShoppingCart, MousePointerClick, Heart } from 'lucide-react'
+import { DollarSign, Zap, BarChart3, Users, ShoppingCart, MousePointerClick, Heart } from 'lucide-react'
 import StatCard from '@/components/StatCard'
 import TrafficInsightCard from './TrafficInsightCard'
 import SalesFunnel from './SalesFunnel'
-import type { Campaign, DashboardMetrics } from '@/types'
+import TopCreativesByResult from './TopCreativesByResult'
+import type { Campaign, CreativePerformance, DashboardMetrics } from '@/types'
 import type { TrafficInsight, ObjectiveGroup } from '@/types/traffic'
 import type { FunnelAgendamentos } from '@/hooks/useSalesFunnelData'
 import { fmt, fmtNum, groupCampaigns, GROUP_CONFIG } from '@/types/traffic'
@@ -16,6 +17,7 @@ const GROUP_ICONS: Record<ObjectiveGroup, typeof Users> = {
 
 interface Props {
   campaigns: Campaign[]
+  creatives: CreativePerformance[]
   insights: TrafficInsight[]
   onTabChange: (tab: ObjectiveGroup) => void
   dashboardMetrics?: DashboardMetrics | null
@@ -24,7 +26,7 @@ interface Props {
   agendamentos?: FunnelAgendamentos | null
 }
 
-export default function TrafficOverview({ campaigns, insights, onTabChange, dashboardMetrics, isDemo, focuses, agendamentos }: Props) {
+export default function TrafficOverview({ campaigns, creatives, insights, onTabChange, dashboardMetrics, isDemo, focuses, agendamentos }: Props) {
   const totalSpend = campaigns.reduce((s, c) => s + c.spend, 0)
   const totalClicks = campaigns.reduce((s, c) => s + c.clicks, 0)
   const totalImpressions = campaigns.reduce((s, c) => s + c.impressions, 0)
@@ -69,6 +71,9 @@ export default function TrafficOverview({ campaigns, insights, onTabChange, dash
 
       {/* Sales Funnel */}
       <SalesFunnel campaigns={campaigns} dashboardMetrics={dashboardMetrics} isDemo={isDemo} focuses={focuses} agendamentos={agendamentos} />
+
+      {/* Top criativos por resultado — adapta a metrica primaria ao foco do cliente */}
+      <TopCreativesByResult creatives={creatives} focuses={focuses} />
 
       {/* Top insights */}
       {(generalInsights.length > 0 || topInsights.length > 0) && (
