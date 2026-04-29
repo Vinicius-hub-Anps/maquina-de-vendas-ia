@@ -29,7 +29,7 @@ import Tooltip from './Tooltip'
 // Ordem canonica. Cada item e filtrado por hasFeature() — pra clientes que nao
 // usam, basta desativar a feature em client_features.
 const allNavItems = [
-  { to: '/', icon: CalendarCheck, label: 'Agendamentos', feature: 'dashboard' },
+  { to: '/', icon: CalendarCheck, label: 'Agendamentos', feature: 'appointments_list' },
   { to: '/relatorios', icon: BarChart3, label: 'Relatórios', feature: 'dashboard' },
   { to: '/leads', icon: Users, label: 'Leads (CRM)', feature: 'leads_crm' },
   { to: '/vendas', icon: ShoppingCart, label: 'Vendas', feature: 'sales' },
