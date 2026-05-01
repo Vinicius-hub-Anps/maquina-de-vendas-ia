@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Zap, Mail, Lock, AlertCircle } from 'lucide-react'
+import { Mail, Lock, AlertCircle } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
 
 export default function Login() {
-  const [email, setEmail] = useState('carlos@quadrosart.com.br')
-  const [password, setPassword] = useState('demo123')
-  const [error, setError] = useState(false)
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
 
   const { login } = useAuth()
@@ -14,18 +14,18 @@ export default function Login() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    setError(false)
+    setError(null)
     setLoading(true)
 
     try {
-      const success = await login(email, password)
-      if (success) {
-        navigate('/')
+      const result = await login(email, password)
+      if (result.success) {
+        navigate(result.redirect || '/')
       } else {
-        setError(true)
+        setError(result.error || 'Email ou senha incorretos.')
       }
     } catch {
-      setError(true)
+      setError('Erro inesperado. Tente novamente.')
     } finally {
       setLoading(false)
     }
@@ -39,16 +39,14 @@ export default function Login() {
       <div className="w-full max-w-md">
         {/* Logo */}
         <div className="flex flex-col items-center mb-8">
-          <div
-            className="flex items-center gap-2 mb-3"
-          >
-            <Zap className="w-8 h-8" style={{ color: '#00D4FF' }} />
+          <div className="flex items-center gap-3 mb-3">
+            <img src="/brand/logo-smf.webp" alt="SMF Logo" className="w-10 h-10 rounded-lg" />
             <h1 className="text-2xl font-bold text-white tracking-tight">
-              Máquina de Vendas IA
+              Sala do Chefe
             </h1>
           </div>
           <p className="text-sm text-neutral-500">
-            Sua fábrica no piloto automático
+            Seu melhor funcionário
           </p>
         </div>
 
@@ -67,7 +65,7 @@ export default function Login() {
           {error && (
             <div className="flex items-center gap-2 mb-4 rounded-lg px-4 py-3 text-sm text-red-400 bg-red-400/10 border border-red-400/20">
               <AlertCircle className="w-4 h-4 shrink-0" />
-              <span>Email ou senha incorretos. Tente novamente.</span>
+              <span>{error}</span>
             </div>
           )}
 
@@ -129,9 +127,6 @@ export default function Login() {
             </button>
           </form>
 
-          <p className="mt-6 text-center text-xs text-neutral-600">
-            Demo: carlos@quadrosart.com.br / demo123
-          </p>
         </div>
       </div>
     </div>

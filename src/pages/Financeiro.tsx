@@ -1,8 +1,12 @@
 import PageHeader from '../components/PageHeader'
 import StatCard from '../components/StatCard'
-import { useData } from '../contexts/DataContext'
+import { useAuth } from '../contexts/AuthContext'
+import { useFinanceiro } from '@/hooks/useFinanceiro'
 import { mockDashboard } from '../data/mock'
-import { DollarSign, TrendingUp, TrendingDown, Wallet, ArrowDown, ArrowUp, Minus } from 'lucide-react'
+import {
+  DollarSign, TrendingUp, TrendingDown, Wallet,
+  ArrowDown, ArrowUp, Minus, Loader2, Handshake,
+} from 'lucide-react'
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   PieChart, Pie, Cell,
@@ -11,8 +15,17 @@ import {
 const fmt = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 
 export default function Financeiro() {
-  const { sales, products } = useData()
-  const { revenue, trafficCost, materialCost, profit } = mockDashboard
+  const { isDemo } = useAuth()
+  const real = useFinanceiro()
+
+  // Demo ou real
+  const revenue = isDemo ? mockDashboard.revenue : real.revenue
+  const trafficCost = isDemo ? mockDashboard.trafficCost : real.trafficCost
+  const materialCost = isDemo ? mockDashboard.materialCost : real.materialCost
+  const profit = isDemo ? mockDashboard.profit : real.profit
+  const splitPartner = isDemo ? mockDashboard.profit * 0.5 : real.splitPartner
+  const splitClient = isDemo ? mockDashboard.profit * 0.5 : real.splitClient
+  const loading = !isDemo && real.loading
 
   const barData = [
     { name: 'Receita', valor: revenue },
@@ -23,9 +36,9 @@ export default function Financeiro() {
 
   const barColors: Record<string, string> = {
     Receita: '#00FF88',
-    Tráfego: '#FF4D6A',
+    'Tráfego': '#FFD600',
     Materiais: '#FFD600',
-    Lucro: '#00D4FF',
+    Lucro: '#00FF88',
   }
 
   const pieData = [
@@ -34,15 +47,27 @@ export default function Financeiro() {
     { name: 'Lucro', value: profit },
   ]
 
-  const pieColors = ['#FF4D6A', '#FFD600', '#00FF88']
+  const pieColors = ['#FFD600', '#FF4D6A', '#00FF88']
+
+  if (loading) {
+    return (
+      <div>
+        <PageHeader title="Financeiro" description="Controle financeiro da operação" />
+        <div className="flex items-center justify-center py-20">
+          <Loader2 className="w-6 h-6 animate-spin text-[#00D4FF]" />
+          <span className="ml-3 text-sm text-neutral-500">Carregando financeiro...</span>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div>
       <PageHeader title="Financeiro" description="Controle financeiro da operação" />
 
-      {/* Resumo da Operação */}
+      {/* Resumo da Operacao */}
       <div className="mb-8">
-        <h2 className="text-lg font-semibold text-white mb-4">Resumo da Operação</h2>
+        <h2 className="text-lg font-semibold text-white mb-4">Resumo da Operacao</h2>
         <div className="bg-[#0a0a0a] border border-[#1a1a1a] rounded-2xl p-8">
           <div className="space-y-4">
             {/* Receita */}
@@ -54,22 +79,22 @@ export default function Financeiro() {
               <span className="text-[#00FF88] font-semibold text-lg">{fmt(revenue)}</span>
             </div>
 
-            {/* Tráfego */}
+            {/* Trafego */}
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <ArrowDown className="w-5 h-5 text-[#FF4D6A]" />
-                <span className="text-[#888] text-sm">Tráfego</span>
+                <ArrowDown className="w-5 h-5 text-[#FFD600]" />
+                <span className="text-[#888] text-sm">Investimento em Tráfego</span>
               </div>
-              <span className="text-[#FF4D6A] font-semibold text-lg">-{fmt(trafficCost)}</span>
+              <span className="text-[#FFD600] font-semibold text-lg">-{fmt(trafficCost)}</span>
             </div>
 
             {/* Materiais */}
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <ArrowDown className="w-5 h-5 text-[#FF4D6A]" />
-                <span className="text-[#888] text-sm">Materiais</span>
+                <ArrowDown className="w-5 h-5 text-[#FFD600]" />
+                <span className="text-[#888] text-sm">Custo com Materiais</span>
               </div>
-              <span className="text-[#FF4D6A] font-semibold text-lg">-{fmt(materialCost)}</span>
+              <span className="text-[#FFD600] font-semibold text-lg">-{fmt(materialCost)}</span>
             </div>
 
             {/* Divider */}
@@ -85,42 +110,58 @@ export default function Financeiro() {
                 {fmt(profit)}
               </span>
             </div>
+
+            {/* Split 50/50 */}
+            <div className="border-t border-[#1a1a1a] my-2" />
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <Handshake className="w-5 h-5 text-[#00D4FF]" />
+                <span className="text-[#888] text-sm">Sua parte (50%)</span>
+              </div>
+              <span className="text-[#00D4FF] font-bold text-xl">{fmt(splitClient)}</span>
+            </div>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <Handshake className="w-5 h-5 text-[#A855F7]" />
+                <span className="text-[#888] text-sm">Parceiro comercial (50%)</span>
+              </div>
+              <span className="text-[#A855F7] font-semibold text-lg">{fmt(splitPartner)}</span>
+            </div>
           </div>
         </div>
       </div>
 
-      {/* StatCards Grid */}
+      {/* StatCards Grid - Green First */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
         <StatCard
           title="Receita Total"
           value={fmt(revenue)}
           icon={<DollarSign className="w-5 h-5" />}
-          color="green"
+          color="positive"
         />
         <StatCard
-          title="Custo de Tráfego"
+          title="Investimento Tráfego"
           value={fmt(trafficCost)}
           icon={<TrendingDown className="w-5 h-5" />}
-          color="red"
+          color="warning"
         />
         <StatCard
           title="Custo de Materiais"
           value={fmt(materialCost)}
           icon={<Wallet className="w-5 h-5" />}
-          color="yellow"
+          color="warning"
         />
         <StatCard
           title="Lucro Líquido"
           value={fmt(profit)}
           icon={<TrendingUp className="w-5 h-5" />}
-          color="green"
-          trend={{ value: 12, positive: true }}
+          color="positive"
         />
       </div>
 
       {/* Charts Row */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Bar Chart - Análise de Margem */}
+        {/* Bar Chart */}
         <div className="bg-[#0a0a0a] border border-[#1a1a1a] rounded-2xl p-6">
           <h3 className="text-sm font-semibold text-white mb-4">Análise de Margem</h3>
           <div className="h-72">
@@ -144,7 +185,7 @@ export default function Financeiro() {
           </div>
         </div>
 
-        {/* Pie Chart - Distribuição de Custos */}
+        {/* Pie Chart */}
         <div className="bg-[#0a0a0a] border border-[#1a1a1a] rounded-2xl p-6">
           <h3 className="text-sm font-semibold text-white mb-4">Distribuição de Custos</h3>
           <div className="h-72">

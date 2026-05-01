@@ -2,20 +2,113 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ===== THEME VARIABLES ===== */
+:root,
+[data-theme="dark"] {
+  --bg-base: #050505;
+  --bg-card: #0a0a0a;
+  --bg-card-hover: #0e0e0e;
+  --bg-elevated: #111111;
+  --bg-button: #151515;
+  --bg-overlay: rgba(0, 0, 0, 0.6);
+  --border: #1a1a1a;
+  --border-hover: #2a2a2a;
+  --text-primary: #f5f5f5;
+  --text-secondary: #888888;
+  --text-tertiary: #666666;
+  --text-muted: #555555;
+  --text-faint: #444444;
+  --text-ghost: #333333;
+  /* Accents — vibrant on dark */
+  --accent-green: #00FF88;
+  --accent-cyan: #00D4FF;
+  --accent-yellow: #FFD600;
+  --accent-red: #FF4D6A;
+  --accent-purple: #A855F7;
+  /* Glow opacity levels */
+  --glow-10: 10%;
+  --glow-20: 20%;
+  --glow-30: 30%;
+  --card-shadow: 0 0 40px -12px;
+  --noise-opacity: 0.025;
+  --scrollbar-thumb: #333;
+  --scrollbar-hover: #555;
+}
+
+[data-theme="light"] {
+  --bg-base: #f5f4f1;
+  --bg-card: #ffffff;
+  --bg-card-hover: #fafaf9;
+  --bg-elevated: #f0efec;
+  --bg-button: #eae9e6;
+  --bg-overlay: rgba(0, 0, 0, 0.3);
+  --border: #e0dfdc;
+  --border-hover: #cccbc8;
+  --text-primary: #1a1917;
+  --text-secondary: #5c5b58;
+  --text-tertiary: #7a7976;
+  --text-muted: #8a8987;
+  --text-faint: #a5a4a2;
+  --text-ghost: #c5c4c2;
+  /* Accents — deeper for legibility on light */
+  --accent-green: #059652;
+  --accent-cyan: #0284a8;
+  --accent-yellow: #a87b00;
+  --accent-red: #d6304a;
+  --accent-purple: #7c3aed;
+  /* Softer effects */
+  --glow-10: 5%;
+  --glow-20: 8%;
+  --glow-30: 12%;
+  --card-shadow: 0 1px 3px 0;
+  --noise-opacity: 0;
+  --scrollbar-thumb: #ccc;
+  --scrollbar-hover: #aaa;
+}
+
+/* ===== GLOBAL RESET ===== */
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
+html, body {
+  /* Safety net: impede qualquer filho de vazar horizontalmente (mobile scroll lateral).
+     Containers que precisam scroll horizontal (kanban, tabelas) devem ter overflow-x
+     local em si mesmos, nao propagando pro body. 'clip' e o moderno do 'hidden'
+     -- nao cria contexto de scroll nem permite programmatic scroll lateral acidental. */
+  overflow-x: clip;
+  max-width: 100vw;
+}
+
 body {
-  font-family: 'Inter', system-ui, sans-serif;
-  background-color: #050505;
-  color: #F5F5F5;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  background-color: var(--bg-base);
+  color: var(--text-primary);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Noise texture overlay (dark only) */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: var(--noise-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 256px 256px;
+}
+
+#root {
+  position: relative;
+  z-index: 1;
+}
+
+/* ===== SCROLLBAR ===== */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -26,19 +119,306 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #333;
+  background: var(--scrollbar-thumb);
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #555;
+  background: var(--scrollbar-hover);
 }
 
+/* ===== ANIMATIONS ===== */
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
+@keyframes fadeInScale {
+  from { opacity: 0; transform: scale(0.97) translateY(6px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
 .animate-fade-in {
-  animation: fadeIn 0.5s ease-out forwards;
+  animation: fadeIn 0.4s ease-out forwards;
+}
+
+.animate-card-in {
+  opacity: 0;
+  animation: fadeInScale 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Stagger delays */
+.stagger-1 { animation-delay: 0.04s; }
+.stagger-2 { animation-delay: 0.08s; }
+.stagger-3 { animation-delay: 0.12s; }
+.stagger-4 { animation-delay: 0.16s; }
+.stagger-5 { animation-delay: 0.20s; }
+.stagger-6 { animation-delay: 0.24s; }
+.stagger-7 { animation-delay: 0.28s; }
+.stagger-8 { animation-delay: 0.32s; }
+
+/* ===== UTILITY CLASSES ===== */
+.font-data {
+  font-family: 'DM Mono', monospace;
+  font-feature-settings: 'tnum';
+  letter-spacing: -0.02em;
+}
+
+/* Theme-aware surfaces */
+.surface-base { background-color: var(--bg-base); }
+.surface-card { background-color: var(--bg-card); }
+.surface-elevated { background-color: var(--bg-elevated); }
+.surface-button { background-color: var(--bg-button); }
+.border-theme { border-color: var(--border); }
+.text-theme-primary { color: var(--text-primary); }
+.text-theme-secondary { color: var(--text-secondary); }
+.text-theme-tertiary { color: var(--text-tertiary); }
+.text-theme-muted { color: var(--text-muted); }
+
+/* Card glow effect */
+.card-glow {
+  position: relative;
+}
+
+.card-glow::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+  background: conic-gradient(from 180deg, transparent 70%, var(--glow-color, var(--accent-cyan)) 100%);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  -webkit-mask-composite: xor;
+  padding: 1px;
+}
+
+.card-glow:hover::after {
+  opacity: 0.4;
+}
+
+[data-theme="light"] .card-glow:hover::after {
+  opacity: 0.2;
+}
+
+/* Light mode card shadow */
+[data-theme="light"] .surface-card {
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+/* ===== ENHANCED ANIMATIONS — Traffic & Creatives ===== */
+
+/* Progress bar fill animation */
+@keyframes barFill {
+  from { width: 0%; }
+}
+.animate-bar-fill {
+  animation: barFill 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: 0.3s;
+}
+
+/* Shimmer shine sweep for winner badges */
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.animate-shimmer {
+  background: linear-gradient(
+    110deg,
+    transparent 25%,
+    color-mix(in srgb, var(--accent-green) 20%, transparent) 37%,
+    transparent 63%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 3s ease-in-out infinite;
+}
+
+/* Pulse glow for active status dots */
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 0 0 currentColor; opacity: 1; }
+  50% { box-shadow: 0 0 6px 2px currentColor; opacity: 0.7; }
+}
+.animate-pulse-dot {
+  animation: pulseGlow 2s ease-in-out infinite;
+}
+
+/* Table row slide-in from left */
+@keyframes slideInRow {
+  from { opacity: 0; transform: translateX(-12px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+.animate-row-in {
+  opacity: 0;
+  animation: slideInRow 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Stagger delays for table rows */
+.row-stagger-1 { animation-delay: 0.05s; }
+.row-stagger-2 { animation-delay: 0.10s; }
+.row-stagger-3 { animation-delay: 0.15s; }
+.row-stagger-4 { animation-delay: 0.20s; }
+.row-stagger-5 { animation-delay: 0.25s; }
+.row-stagger-6 { animation-delay: 0.30s; }
+.row-stagger-7 { animation-delay: 0.35s; }
+.row-stagger-8 { animation-delay: 0.40s; }
+.row-stagger-9 { animation-delay: 0.45s; }
+.row-stagger-10 { animation-delay: 0.50s; }
+.row-stagger-11 { animation-delay: 0.55s; }
+.row-stagger-12 { animation-delay: 0.60s; }
+
+/* Alert attention pulse */
+@keyframes alertPulse {
+  0%, 100% { border-left-color: var(--alert-color); }
+  50% { border-left-color: color-mix(in srgb, var(--alert-color) 50%, transparent); }
+}
+.animate-alert-pulse {
+  animation: fadeInScale 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+             alertPulse 2.5s ease-in-out 0.5s infinite;
+}
+
+/* Creative card hover float */
+.card-hover-lift {
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+}
+.card-hover-lift:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 30px -8px color-mix(in srgb, var(--glow-color, var(--accent-cyan)) 15%, transparent);
+}
+
+/* Modal slide-up entrance */
+@keyframes modalSlideUp {
+  from { opacity: 0; transform: translateY(20px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.animate-modal-in {
+  animation: modalSlideUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Backdrop fade */
+@keyframes backdropFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.animate-backdrop {
+  animation: backdropFade 0.2s ease-out forwards;
+}
+
+/* Number count-up feel via scale */
+@keyframes countPop {
+  0% { transform: scale(0.8); opacity: 0; }
+  60% { transform: scale(1.05); }
+  100% { transform: scale(1); opacity: 1; }
+}
+.animate-count-pop {
+  opacity: 0;
+  animation: countPop 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: 0.2s;
+}
+
+/* Calendar cell hover */
+.calendar-cell {
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+.calendar-cell:hover {
+  background-color: var(--bg-card-hover);
+  border-color: var(--border-hover);
+}
+
+/* Gradient mesh background for section headers */
+.gradient-mesh-traffic {
+  background:
+    radial-gradient(ellipse at 10% 20%, color-mix(in srgb, var(--accent-yellow) 4%, transparent) 0%, transparent 50%),
+    radial-gradient(ellipse at 90% 80%, color-mix(in srgb, var(--accent-cyan) 3%, transparent) 0%, transparent 50%);
+}
+
+.gradient-mesh-creatives {
+  background:
+    radial-gradient(ellipse at 15% 30%, color-mix(in srgb, var(--accent-purple) 4%, transparent) 0%, transparent 50%),
+    radial-gradient(ellipse at 85% 70%, color-mix(in srgb, var(--accent-green) 3%, transparent) 0%, transparent 50%);
+}
+
+/* Comparison arrow bounce */
+@keyframes arrowBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+.animate-arrow-bounce {
+  animation: arrowBounce 1.5s ease-in-out infinite;
+}
+
+/* Winner card border animation */
+@keyframes winnerBorderGlow {
+  0%, 100% { border-color: color-mix(in srgb, var(--accent-green) 40%, transparent); box-shadow: 0 0 24px -8px color-mix(in srgb, var(--accent-green) 15%, transparent); }
+  50% { border-color: color-mix(in srgb, var(--accent-green) 60%, transparent); box-shadow: 0 0 32px -4px color-mix(in srgb, var(--accent-green) 25%, transparent); }
+}
+.animate-winner-glow {
+  animation: winnerBorderGlow 3s ease-in-out infinite;
+}
+
+/* Stagger for extended lists (9-16) */
+.stagger-9 { animation-delay: 0.36s; }
+.stagger-10 { animation-delay: 0.40s; }
+.stagger-11 { animation-delay: 0.44s; }
+.stagger-12 { animation-delay: 0.48s; }
+
+@keyframes tooltip-in {
+  from { opacity: 0; transform: translateX(-50%) translateY(4px); }
+  to { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+
+/* Funnel stage entrance */
+@keyframes funnelStageIn {
+  from { opacity: 0; transform: scaleX(0.3); }
+  60% { transform: scaleX(1.02); }
+  to { opacity: 1; transform: scaleX(1); }
+}
+.animate-funnel-1 { opacity: 0; animation: funnelStageIn 0.6s cubic-bezier(0.22,1,0.36,1) 0.15s forwards; }
+.animate-funnel-2 { opacity: 0; animation: funnelStageIn 0.6s cubic-bezier(0.22,1,0.36,1) 0.30s forwards; }
+.animate-funnel-3 { opacity: 0; animation: funnelStageIn 0.6s cubic-bezier(0.22,1,0.36,1) 0.45s forwards; }
+
+@keyframes funnelHighlightPop {
+  from { opacity: 0; transform: translateY(8px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.animate-funnel-highlight { opacity: 0; animation: funnelHighlightPop 0.5s cubic-bezier(0.22,1,0.36,1) 0.6s forwards; }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in,
+  .animate-card-in,
+  .animate-funnel-1,
+  .animate-funnel-2,
+  .animate-funnel-3,
+  .animate-funnel-highlight,
+  .animate-spin {
+    animation: none;
+    opacity: 1;
+  }
+  * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* ===== ONBOARDING ===== */
+@keyframes onboardFormIn {
+  0% { opacity: 0; transform: translateY(20px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+@keyframes onboardBgPulse {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 0.8; }
+}
+@keyframes onboardDotGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(0, 212, 255, 0.4); }
+  50% { box-shadow: 0 0 0 4px rgba(0, 212, 255, 0.15); }
+}
+@keyframes onboardConfetti {
+  0% { opacity: 1; transform: translateY(0) rotate(0deg); }
+  100% { opacity: 0; transform: translateY(-400px) rotate(720deg); }
+}
+@keyframes onboardFlash {
+  0%, 100% { opacity: 0; }
+  50% { opacity: 0.9; }
 }
