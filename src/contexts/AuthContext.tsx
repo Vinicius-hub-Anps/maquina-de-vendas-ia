@@ -6,12 +6,15 @@ import { mockUser } from '../data/mock'
 const DEMO_EMAIL = 'carlos@quadrosart.com.br'
 const DEMO_PASSWORD = 'demo123'
 
+type ClientUserRole = 'admin' | 'viewer'
+
 interface ClientProfile {
   id: string
   business_name: string
   business_niche: string | null
   client_type: string | null
   cw_enabled: boolean | null
+  role: ClientUserRole | null
 }
 
 interface AuthContextType {
@@ -106,15 +109,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const loadFullProfile = async (authUserId: string, email: string) => {
-    // Queries em paralelo: antes sequenciais = 2x latencia. Ambas sao independentes
-    // e os resultados nao interferem em uma so query.
-    const [superAdminResult, clientResult] = await Promise.all([
+    // Queries em paralelo: antes sequenciais = 2x latencia. Todas sao independentes
+    // e os resultados nao interferem entre si. Adicionada client_users pra resolver
+    // role (admin/viewer) sem latencia extra. Backfill garante que clients legados
+    // com auth_user_id tenham row em client_users com role='admin'.
+    // client_users e tabela nova (migration 003) ainda nao gerada em database.ts.
+    // Cast pra any segue o padrao de useContentPosts.ts:25.
+    const [superAdminResult, clientResult, membershipResult] = await Promise.all([
       supabase.from('super_admins').select('id, name').eq('email', email).maybeSingle(),
       supabase.from('clients').select('id, business_name, business_niche, cw_enabled, client_type')
         .eq('auth_user_id', authUserId).eq('is_active', true).maybeSingle(),
+      (supabase.from as any)('client_users').select('client_id, role')
+        .eq('user_id', authUserId).limit(1).maybeSingle(),
     ])
     const superAdmin = superAdminResult.data
     const client = clientResult.data
+    const membership = membershipResult.data as { client_id: string; role: ClientUserRole } | null
 
     if (superAdmin) {
       setIsSuperAdmin(true)
@@ -141,6 +151,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         business_niche: client.business_niche,
         client_type: client.client_type,
         cw_enabled: client.cw_enabled,
+        role: membership?.client_id === client.id ? membership.role : 'admin',
       })
     }
 

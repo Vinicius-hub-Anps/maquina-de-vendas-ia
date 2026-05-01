@@ -27,6 +27,10 @@ import { useAuth } from '../contexts/AuthContext'
 import { mockContentPosts } from '../data/mockContent'
 import { useContentPosts } from '../hooks/useContentPosts'
 import { useSocialOnboardingStatus } from '../hooks/useSocialOnboardingStatus'
+import { useClaudeBridgeOneShot } from '../hooks/useClaudeBridge'
+import ClaudeChatPanel from '../components/chat/ClaudeChatPanel'
+import { useUserRole } from '../hooks/useUserRole'
+import { Sparkles } from 'lucide-react'
 import type { ContentPost, ContentStatus, ContentType, ContentPlatform } from '../types'
 
 /* ──────────────────────────── Config Maps ──────────────────────────── */
@@ -409,12 +413,16 @@ function OnboardingButton() {
 export default function Criativos() {
   const { isDemo } = useAuth()
   const hook = useContentPosts()
+  const role = useUserRole()
+  const isAdmin = role === 'admin' || role === 'super_admin'
+  const { dispatch: dispatchBridge } = useClaudeBridgeOneShot()
 
   const [localPosts, setLocalPosts] = useState<ContentPost[]>(mockContentPosts)
   const [activeFilter, setActiveFilter] = useState<FilterTab>('all')
   const [viewMode, setViewMode] = useState<'kanban' | 'calendar' | 'list'>('kanban')
   const [selectedPost, setSelectedPost] = useState<ContentPost | null>(null)
   const [imagePreview, setImagePreview] = useState<string | null>(null)
+  const [chatOpen, setChatOpen] = useState(false)
 
   // Calendar navigation — default to current month
   const [currentYear, setCurrentYear] = useState(() => new Date().getFullYear())
@@ -505,8 +513,20 @@ export default function Criativos() {
         if (newStatus === 'published') updated.publishedAt = new Date().toISOString()
         return updated
       })
+      // Aprovou → dispara postagem no Instagram via Bridge (assincrono).
+      // UI nao bloqueia: status muda imediatamente, Realtime atualiza pra 'published'
+      // quando a FastAPI terminar (via metadata.publish_status + status='published').
+      if (newStatus === 'approved' && isAdmin) {
+        dispatchBridge({
+          action: 'post_creative',
+          scope: 'criativos',
+          payload: { content_post_id: postId },
+        }).catch(err => {
+          console.error('Falha ao disparar postagem no Instagram:', err)
+        })
+      }
     }
-  }, [isDemo, hook])
+  }, [isDemo, hook, isAdmin, dispatchBridge])
 
   // Keep selectedPost in sync with posts array (for hook refetches)
   useEffect(() => {
@@ -900,6 +920,30 @@ export default function Criativos() {
           onImagePreview={setImagePreview}
         />
       )}
+
+      {/* FAB de chat — gera criativo via IA (admin/super_admin). Render condicional:
+          o botao so aparece quando o ClaudeChatPanel esta fechado pra nao sobrepor */}
+      {isAdmin && !chatOpen && (
+        <button
+          type="button"
+          onClick={() => setChatOpen(true)}
+          className="fixed bottom-6 right-6 z-30 px-4 py-3 rounded-full shadow-xl flex items-center gap-2 text-white text-sm font-medium transition-transform hover:scale-105"
+          style={{
+            background: 'linear-gradient(135deg, var(--accent-cyan), var(--accent-purple, #8b5cf6))',
+            boxShadow: '0 10px 30px -10px color-mix(in srgb, var(--accent-cyan) 50%, transparent)',
+          }}
+          aria-label="Criar criativo com IA"
+        >
+          <Sparkles size={16} />
+          Criar com IA
+        </button>
+      )}
+
+      <ClaudeChatPanel
+        open={chatOpen}
+        onClose={() => setChatOpen(false)}
+        scope="criativos"
+      />
     </div>
   )
 }

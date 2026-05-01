@@ -1,5 +1,7 @@
 import { useState, useMemo, useEffect, type ReactNode } from 'react'
-import { Loader2, Megaphone, LayoutGrid, Users, ShoppingCart, MousePointerClick, Heart, RefreshCw, MessageCircle, Calendar, AlertCircle } from 'lucide-react'
+import { Loader2, Megaphone, LayoutGrid, Users, ShoppingCart, MousePointerClick, Heart, RefreshCw, MessageCircle, Calendar, AlertCircle, Sparkles } from 'lucide-react'
+import { useUserRole } from '@/hooks/useUserRole'
+import ClaudeChatPanel from '@/components/chat/ClaudeChatPanel'
 import { useAuth } from '@/contexts/AuthContext'
 import PageHeader from '@/components/PageHeader'
 import { mockCampaigns, mockCreatives } from '@/data/mockTraffic'
@@ -113,6 +115,9 @@ export default function Trafego() {
   const showEmpty = !isDemo && !loading && !hasRealData
 
   const [activeTab, setActiveTab] = useState<TabKey>('overview')
+  const [chatOpen, setChatOpen] = useState(false)
+  const role = useUserRole()
+  const isAdmin = role === 'admin' || role === 'super_admin'
 
   const groups = useMemo(() => groupCampaigns(campaigns), [campaigns])
   const insights = useTrafficIntelligence(campaigns)
@@ -320,6 +325,29 @@ export default function Trafego() {
       {activeTab === 'engagement' && (
         <TrafficEngagement campaigns={groups.engagement} creatives={creativesByGroup.engagement} insights={insights.filter(i => i.group === 'engagement')} />
       )}
+
+      {/* FAB de chat de inteligencia de trafego (admin/super_admin, modo read-only) */}
+      {isAdmin && !chatOpen && (
+        <button
+          type="button"
+          onClick={() => setChatOpen(true)}
+          className="fixed bottom-6 right-6 z-30 px-4 py-3 rounded-full shadow-xl flex items-center gap-2 text-white text-sm font-medium transition-transform hover:scale-105"
+          style={{
+            background: 'linear-gradient(135deg, var(--accent-cyan), var(--accent-purple, #8b5cf6))',
+            boxShadow: '0 10px 30px -10px color-mix(in srgb, var(--accent-cyan) 50%, transparent)',
+          }}
+          aria-label="Conversar com IA sobre trafego"
+        >
+          <Sparkles size={16} />
+          Inteligencia de trafego
+        </button>
+      )}
+
+      <ClaudeChatPanel
+        open={chatOpen}
+        onClose={() => setChatOpen(false)}
+        scope="trafego"
+      />
     </div>
   )
 }
